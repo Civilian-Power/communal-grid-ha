@@ -10,9 +10,11 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, CoreState, EVENT_HOMEASSISTANT_STARTED
 from homeassistant.helpers.event import async_call_later
 
-from .const import DOMAIN
+from .const import CONF_ZIP_CODE, DOMAIN, PM_PUBLISHABLE_KEY
 from .coordinator import CommunalGridCoordinator
 from .device_discovery_coordinator import DeviceDiscoveryCoordinator
+from .ha_identifiers import IdentifierTable
+from .program_match_coordinator import ProgramMatchCoordinator
 from .vpp import VPPRegistry
 from .der import DERRegistry
 
@@ -22,7 +24,7 @@ PLATFORMS_LIST: list[Platform] = [Platform.SENSOR]
 
 CARD_URL_BASE = "/communal_grid"
 CARD_FILENAME = "communal-grid-card.js"
-CARD_VERSION = "1.0.5"  # Keep in sync with manifest.json version
+CARD_VERSION = "1.1.0"  # Keep in sync with manifest.json version
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -139,9 +141,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     rate_coordinator = CommunalGridCoordinator(hass, entry)
     await rate_coordinator.async_config_entry_first_refresh()
 
+    # Bundled table of HA device strings → Civilian Power directory devices
+    identifiers = await hass.async_add_executor_job(IdentifierTable.load)
+
     # Create device discovery coordinator (5-minute scan cycle)
-    device_discovery_coordinator = DeviceDiscoveryCoordinator(hass)
+    device_discovery_coordinator = DeviceDiscoveryCoordinator(hass, identifiers)
     await device_discovery_coordinator.async_config_entry_first_refresh()
+
+    # Online program matching: needs a ZIP code and the gateway key. Failure
+    # here never blocks setup; the VPP sensor falls back to the bundled registry.
+    zip_code = entry.options.get(CONF_ZIP_CODE) or entry.data.get(CONF_ZIP_CODE)
+    program_coordinator: ProgramMatchCoordinator | None = None
+    if zip_code and PM_PUBLISHABLE_KEY:
+        program_coordinator = ProgramMatchCoordinator(
+            hass, device_discovery_coordinator, zip_code, PM_PUBLISHABLE_KEY
+        )
+        await program_coordinator.async_refresh()
+        entry.async_on_unload(program_coordinator.async_watch_discovery())
 
     # Load VPP and DER registries (standalone JSON data files)
     vpp_registry = VPPRegistry()
@@ -159,6 +175,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN][entry.entry_id] = {
         "rate": rate_coordinator,
         "device_discovery": device_discovery_coordinator,
+        "program_match": program_coordinator,
         "vpp_registry": vpp_registry,
         "der_registry": der_registry,
     }

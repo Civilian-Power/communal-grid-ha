@@ -1,8 +1,10 @@
 """Sensor entity for VPP program matching.
 
-Matches the user's configured utility and discovered devices against
-the VPP registry to show which Virtual Power Plant programs are
-available and which of the user's devices qualify for each.
+When online matching is set up (a ZIP code and the Program Matcher key), the
+programs come from Civilian Power's directory for the devices recognized in
+this home. Otherwise, or while the gateway can't be reached, the user's
+utility and discovered devices are matched against the bundled VPP registry.
+The `source` attribute says which one answered.
 """
 from __future__ import annotations
 
@@ -28,6 +30,7 @@ from .const import (
 )
 from .der import DERRegistry
 from .device_discovery_coordinator import DeviceDiscoveryCoordinator
+from .program_match_coordinator import ProgramMatchCoordinator
 from .vpp import VPPRegistry
 
 _LOGGER = logging.getLogger(__name__)
@@ -153,9 +156,14 @@ class VPPMatchSensor(
         entry: ConfigEntry,
         vpp_registry: VPPRegistry,
         der_registry: DERRegistry,
+        program_coordinator: ProgramMatchCoordinator | None = None,
     ) -> None:
         """Initialize the VPP match sensor."""
         super().__init__(coordinator)
+        self._program_coordinator = program_coordinator
+        self._source = "bundled"
+        self._see_all_url: str | None = None
+        self._checked_at: str | None = None
         self._entry = entry
         self._vpp_registry = vpp_registry
         self._der_registry = der_registry
@@ -197,15 +205,52 @@ class VPPMatchSensor(
             "matching_vpp_count": len(self._match_results),
             "matching_vpps": self._match_results,
             "unmatched_device_count": self._unmatched_count,
+            "source": self._source,
+            "see_all_url": self._see_all_url,
+            "checked_at": self._checked_at,
             "last_updated": datetime.now().isoformat(),
         }
 
+    async def async_added_to_hass(self) -> None:
+        """Compute now from data already loaded at setup, and recompute when
+        online program matches arrive."""
+        await super().async_added_to_hass()
+        self._compute_matches()
+        if self._program_coordinator is not None:
+            self.async_on_remove(
+                self._program_coordinator.async_add_listener(self._handle_coordinator_update)
+            )
+
     def _handle_coordinator_update(self) -> None:
-        """Recompute VPP matches when device discovery updates."""
+        """Recompute VPP matches when device discovery or online matching updates."""
         self._compute_matches()
         super()._handle_coordinator_update()
 
     def _compute_matches(self) -> None:
+        """Use Civilian Power's online answer when there is a fresh one,
+        else the bundled registry."""
+        online = self._program_coordinator.data if self._program_coordinator else None
+        if online is not None and self.coordinator.data is not None:
+            self._match_results = online["programs"]
+            recognized = self.coordinator.data.get("recognized_devices", [])
+            matched = {
+                d["der_slug"] for p in self._match_results for d in p["matching_devices"]
+            }
+            self._unmatched_count = sum(
+                1 for d in recognized
+                if not any(der["slug"] in matched for der in d.get("ders", []))
+            )
+            self._source = "civilian_power"
+            self._see_all_url = online.get("see_all_url")
+            self._checked_at = online.get("checked_at")
+            self._has_computed = True
+            return
+        self._source = "bundled"
+        self._see_all_url = None
+        self._checked_at = None
+        self._compute_bundled_matches()
+
+    def _compute_bundled_matches(self) -> None:
         """Run VPP matching against discovered devices.
 
         For each VPP in the registry:

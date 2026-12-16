@@ -1,0 +1,294 @@
+{
+ "generated_at": "2026-12-16T06:07:19.447561Z",
+ "count": 36,
+ "identifiers": [
+  {
+   "integration_domain": "ecobee",
+   "manufacturer": "ecobee",
+   "model": "Carrier/Bryant Cor Thermostat",
+   "model_id": null,
+   "der_slug": "carrier-c-r-smart-thermostat",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "ecobee",
+   "manufacturer": "ecobee",
+   "model": "ecobee Smart Enhanced Thermostat",
+   "model_id": null,
+   "der_slug": "ecobee-smartthermostat-enhanced",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "ecobee",
+   "manufacturer": "ecobee",
+   "model": "ecobee Smart Premium Thermostat",
+   "model_id": null,
+   "der_slug": "ecobee-smartthermostat-premium",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "ecobee",
+   "manufacturer": "ecobee",
+   "model": "ecobee3 lite Smart Thermostat",
+   "model_id": null,
+   "der_slug": "ecobee3-lite",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "ecobee",
+   "manufacturer": "ecobee",
+   "model": "ecobee4 Smart Thermostat",
+   "model_id": null,
+   "der_slug": "ecobee4",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Encharge",
+   "model_id": null,
+   "der_slug": "enphase-iq-battery-10c",
+   "der_category": "battery"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Encharge",
+   "model_id": null,
+   "der_slug": "enphase-iq-battery-10t",
+   "der_category": "battery"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Encharge",
+   "model_id": null,
+   "der_slug": "enphase-iq-battery-3t",
+   "der_category": "battery"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Encharge",
+   "model_id": null,
+   "der_slug": "enphase-iq-battery-5p",
+   "der_category": "battery"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Envoy",
+   "model_id": null,
+   "der_slug": "enphase-envoy-s-metered",
+   "der_category": "solar_inverter"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Envoy, phases: 2, phase mode: split, production CT, net-consumption CT",
+   "model_id": null,
+   "der_slug": "enphase-envoy-s-metered",
+   "der_category": "solar_inverter"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Envoy, phases: 2, phase mode: split, production CT, net-consumption CT",
+   "model_id": null,
+   "der_slug": "enphase-iq-gateway",
+   "der_category": "solar_inverter"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Inverter",
+   "model_id": null,
+   "der_slug": "enphase-iq8-microinverter",
+   "der_category": "solar_inverter"
+  },
+  {
+   "integration_domain": "enphase_envoy",
+   "manufacturer": "Enphase",
+   "model": "Inverter",
+   "model_id": null,
+   "der_slug": "enphase-iq8m-microinverter",
+   "der_category": "solar_inverter"
+  },
+  {
+   "integration_domain": "homekit_controller",
+   "manufacturer": "ecobee Inc.",
+   "model": "ecobee3 lite",
+   "model_id": null,
+   "der_slug": "ecobee3-lite",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "lyric",
+   "manufacturer": "Honeywell",
+   "model": "Round",
+   "model_id": null,
+   "der_slug": "honeywell-lyric-round-2nd-gen",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "lyric",
+   "manufacturer": "Honeywell",
+   "model": "T9",
+   "model_id": null,
+   "der_slug": "honeywell-home-t9",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "lyric",
+   "manufacturer": "Honeywell",
+   "model": "T9-T10",
+   "model_id": null,
+   "der_slug": "honeywell-home-t10-pro",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "lyric",
+   "manufacturer": "Honeywell",
+   "model": "T9-T10",
+   "model_id": null,
+   "der_slug": "honeywell-home-t9",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "nest",
+   "manufacturer": "Google",
+   "model": "Thermostat",
+   "model_id": null,
+   "der_slug": "google-nest-learning-thermostat-3rd-gen",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "nest",
+   "manufacturer": "Google",
+   "model": "Thermostat",
+   "model_id": null,
+   "der_slug": "google-nest-learning-thermostat-4th-gen",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "nest",
+   "manufacturer": "Google",
+   "model": "Thermostat",
+   "model_id": null,
+   "der_slug": "google-nest-thermostat-2024",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "nest",
+   "manufacturer": "Google",
+   "model": "Thermostat",
+   "model_id": null,
+   "der_slug": "google-nest-thermostat-e",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "powerwall",
+   "manufacturer": "Tesla",
+   "model": "PowerWall 2 (GW2)",
+   "model_id": null,
+   "der_slug": "tesla-powerwall-2",
+   "der_category": "battery"
+  },
+  {
+   "integration_domain": "sense",
+   "manufacturer": "Sense Labs, Inc.",
+   "model": "Sense",
+   "model_id": null,
+   "der_slug": "sense-energy-monitor",
+   "der_category": "smart_panel"
+  },
+  {
+   "integration_domain": "sensibo",
+   "manufacturer": "Sensibo",
+   "model": "pure",
+   "model_id": null,
+   "der_slug": "sensibo-pure",
+   "der_category": "air_purifier"
+  },
+  {
+   "integration_domain": "sensibo",
+   "manufacturer": "Sensibo",
+   "model": "skyv2",
+   "model_id": null,
+   "der_slug": "sensibo-sky",
+   "der_category": "thermostat"
+  },
+  {
+   "integration_domain": "smartthings",
+   "manufacturer": "TP-Link",
+   "model": "KP125M(US)",
+   "model_id": null,
+   "der_slug": "tp-link-kasa-smart-plug-kp125m",
+   "der_category": "smart_plug"
+  },
+  {
+   "integration_domain": "solaredge_modbus",
+   "manufacturer": "SolarEdge",
+   "model": "SE10000H",
+   "model_id": null,
+   "der_slug": "solaredge-home-hub-inverter",
+   "der_category": "solar_inverter"
+  },
+  {
+   "integration_domain": "tesla_wall_connector",
+   "manufacturer": "Tesla",
+   "model": "Wall Connector (1529455-02-E)",
+   "model_id": "1529455-02-E",
+   "der_slug": "tesla-wall-connector-gen-3",
+   "der_category": "ev_charger"
+  },
+  {
+   "integration_domain": "teslemetry",
+   "manufacturer": "Tesla",
+   "model": "Powerwall 3",
+   "model_id": null,
+   "der_slug": "tesla-powerwall-3",
+   "der_category": "battery"
+  },
+  {
+   "integration_domain": "tplink",
+   "manufacturer": "TP-Link",
+   "model": "HS105",
+   "model_id": null,
+   "der_slug": "tp-link-kasa-hs103-hs105-ep10",
+   "der_category": "smart_plug"
+  },
+  {
+   "integration_domain": "tplink",
+   "manufacturer": "TP-Link",
+   "model": "HS300",
+   "model_id": null,
+   "der_slug": "tp-link-kasa-hs300-kp303",
+   "der_category": "smart_plug"
+  },
+  {
+   "integration_domain": "tplink",
+   "manufacturer": "TP-Link",
+   "model": "KP115",
+   "model_id": null,
+   "der_slug": "tp-link-kasa-kp115-hs110",
+   "der_category": "smart_plug"
+  },
+  {
+   "integration_domain": "tplink",
+   "manufacturer": "TP-Link",
+   "model": "KP125M",
+   "model_id": null,
+   "der_slug": "tp-link-kasa-smart-plug-kp125m",
+   "der_category": "smart_plug"
+  },
+  {
+   "integration_domain": "tplink",
+   "manufacturer": "TP-Link",
+   "model": "KP400",
+   "model_id": null,
+   "der_slug": "tp-link-kasa-kp400-kp401-ep40",
+   "der_category": "smart_plug"
+  }
+ ]
+}

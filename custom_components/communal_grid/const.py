@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 DOMAIN = "communal_grid"
+VERSION = "1.1.0"  # Keep in sync with manifest.json version
 PLATFORMS = ["sensor"]
 
 # Update intervals
@@ -51,6 +52,16 @@ GAS_UNITS = {
     "therm": "$/therm",
     "ccf": "$/ccf",
 }
+
+# Program Matcher (online program matching, see program_matcher.py)
+CONF_ZIP_CODE = "zip_code"
+PROGRAM_MATCH_INTERVAL = timedelta(hours=12)
+# Enroll links from the gateway expire after 24 hours; answers older than
+# this are dropped and the bundled registry is used instead.
+PROGRAM_MATCH_MAX_AGE = timedelta(hours=20)
+# Publishable key for Civilian Power's Program Matcher gateway. Empty turns
+# online matching off; the bundled VPP registry is used instead.
+PM_PUBLISHABLE_KEY = ""
 
 # Device discovery
 DEVICE_DISCOVERY_INTERVAL = timedelta(minutes=5)

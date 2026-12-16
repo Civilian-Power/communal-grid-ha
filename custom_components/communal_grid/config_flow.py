@@ -1,13 +1,16 @@
 """Config flow for Communal Grid integration.
 
-Walks the user through 3 steps:
+Walks the user through 4 steps:
 1. Enter OpenEI API key
 2. Select their utility company (auto-detected from HA home location)
 3. Select their rate plan
+4. Optionally enter a ZIP code, which turns on online program matching
+   (changeable later under Configure)
 """
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 import voluptuous as vol
@@ -25,10 +28,30 @@ from .const import (
     CONF_UTILITY_NAME,
     CONF_RATE_PLAN_ID,
     CONF_RATE_PLAN_NAME,
+    CONF_ZIP_CODE,
 )
 from .openei_client import OpenEIClient, OpenEIAuthError, OpenEIConnectionError, OpenEIError
 
 _LOGGER = logging.getLogger(__name__)
+
+_ZIP_RE = re.compile(r"^\d{5}$")
+
+
+def _zip_schema(default: str = "") -> vol.Schema:
+    return vol.Schema({
+        vol.Optional(CONF_ZIP_CODE, description={"suggested_value": default}): str,
+    })
+
+
+def _clean_zip(user_input: dict[str, Any]) -> tuple[str | None, dict[str, str]]:
+    """The entered ZIP (None when left blank) and any form errors."""
+    raw = (user_input.get(CONF_ZIP_CODE) or "").strip()
+    if not raw:
+        return None, {}
+    zip5 = raw[:5] if re.match(r"^\d{5}-\d{4}$", raw) else raw
+    if not _ZIP_RE.match(zip5):
+        return None, {CONF_ZIP_CODE: "invalid_zip"}
+    return zip5, {}
 
 
 class CommunalGridConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -139,8 +162,7 @@ class CommunalGridConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if plan["label"] == selected:
                     self._data[CONF_RATE_PLAN_ID] = plan["label"]
                     self._data[CONF_RATE_PLAN_NAME] = plan["name"]
-                    title = f"{self._data[CONF_UTILITY_NAME]} - {self._data[CONF_RATE_PLAN_NAME]}"
-                    return self.async_create_entry(title=title, data=self._data)
+                    return await self.async_step_location()
             errors["base"] = "invalid_rate_plan"
 
         if not self._rate_plans:
@@ -166,3 +188,54 @@ class CommunalGridConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_location(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Step 4: Optional ZIP code for online program matching."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            zip_code, errors = _clean_zip(user_input)
+            if not errors:
+                title = f"{self._data[CONF_UTILITY_NAME]} - {self._data[CONF_RATE_PLAN_NAME]}"
+                options = {CONF_ZIP_CODE: zip_code} if zip_code else {}
+                return self.async_create_entry(title=title, data=self._data, options=options)
+
+        return self.async_show_form(
+            step_id="location", data_schema=_zip_schema(), errors=errors
+        )
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> config_entries.OptionsFlow:
+        """Options: the ZIP code used for program matching."""
+        return CommunalGridOptionsFlow(config_entry)
+
+
+class CommunalGridOptionsFlow(config_entries.OptionsFlow):
+    """Change the ZIP code after setup."""
+
+    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+        """Keep the entry under our own name (newer HA owns self.config_entry)."""
+        self._entry = config_entry
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Edit the ZIP code; leave it blank to turn online matching off."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            zip_code, errors = _clean_zip(user_input)
+            if not errors:
+                options = {**self._entry.options}
+                options.pop(CONF_ZIP_CODE, None)
+                if zip_code:
+                    options[CONF_ZIP_CODE] = zip_code
+                return self.async_create_entry(title="", data=options)
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=_zip_schema(self._entry.options.get(CONF_ZIP_CODE, "")),
+            errors=errors,
+        )
