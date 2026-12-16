@@ -63,7 +63,10 @@ async def async_setup_entry(
         ElectricRateSensor(rate_coordinator, entry),
         RateTierSensor(rate_coordinator, entry),
         ControllableDevicesSensor(device_discovery_coordinator, entry),
-        VPPMatchSensor(device_discovery_coordinator, entry, vpp_registry, der_registry),
+        VPPMatchSensor(
+            device_discovery_coordinator, entry, vpp_registry, der_registry,
+            coordinators.get("program_match"),
+        ),
     ]
 
     if rate_coordinator.has_gas:

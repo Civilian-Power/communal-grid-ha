@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import DOMAIN, DEVICE_DISCOVERY_INTERVAL
 from .device_discovery import DeviceDiscovery, DiscoveredDevice
+from .ha_identifiers import IdentifierTable
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 class DeviceDiscoveryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinator that periodically scans for controllable energy devices."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, identifiers: IdentifierTable | None = None) -> None:
         """Initialize the device discovery coordinator."""
         super().__init__(
             hass,
@@ -29,12 +30,13 @@ class DeviceDiscoveryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             name=f"{DOMAIN}_device_discovery",
             update_interval=DEVICE_DISCOVERY_INTERVAL,
         )
-        self._discovery = DeviceDiscovery(hass)
+        self._discovery = DeviceDiscovery(hass, identifiers)
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Scan for controllable energy devices."""
         try:
             categorized = await self._discovery.scan()
+            recognized = self._discovery.recognize()
         except Exception as err:
             _LOGGER.error("Device discovery scan failed: %s", err)
             # If we have cached data, keep using it
@@ -64,6 +66,8 @@ class DeviceDiscoveryCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if device.estimated_annual_kwh is not None:
                     total_annual_kwh += device.estimated_annual_kwh
 
+        result["recognized_devices"] = [d.to_dict() for d in recognized]
+        result["recognized_count"] = len(recognized)
         result["total_devices"] = total
         result["total_current_power_w"] = round(total_power_w, 1)
         result["total_estimated_annual_kwh"] = round(total_annual_kwh, 1)

@@ -42,10 +42,11 @@ Communal Grid is a smart home service that automatically finds your smart energy
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Communal Grid**
-3. Follow the 3-step setup:
+3. Follow the 4-step setup:
    - **Step 1:** Enter your OpenEI API key
    - **Step 2:** Select your utility company — the list is automatically filtered to utilities near your Home Assistant home location
    - **Step 3:** Select your rate plan
+   - **Step 4 (optional):** Enter your ZIP code to look up programs in Civilian Power's directory (see [Program matching](#program-matching)). You can add or change it later under **Configure**.
 
 > **Note:** The utility auto-detection uses the home location configured in **Settings → System → General**. Make sure your home address is set for the best results.
 
@@ -96,6 +97,16 @@ Communal Grid automatically discovers devices across your Home Assistant that ca
 | Power Monitors | Energy monitoring sensors | `sensor` entities with `device_class: power` or `energy` |
 
 For devices with power monitoring (like the TP-Link KP115), Communal Grid reads the current wattage and estimates annual energy usage based on `watts × 8,760 hours ÷ 1,000`.
+
+### Directory recognition
+
+Communal Grid also recognizes devices by the exact strings their integration reports (integration, manufacturer, model, model ID) and looks them up in a bundled table from Civilian Power's device directory (`data/ha_identifiers.json`). This finds batteries, solar gateways and energy meters the categories above miss, and names the exact product (for example TP-Link KP125M, Enphase IQ Gateway, Tesla Powerwall 3). Recognition happens entirely inside Home Assistant. The **Controllable Devices** sensor lists the results in its `recognized_devices` attribute.
+
+## Program matching
+
+With a ZIP code set, the **VPP Matches** sensor asks Civilian Power's Program Matcher (`matcher.civilianpower.com`) which programs at that ZIP pay for each recognized device, every 12 hours and whenever the set of recognized devices changes. Only the ZIP code and the directory names of recognized devices are sent. Each program's **Enroll** link goes through a Civilian Power redirect that counts the click.
+
+Without a ZIP code, or when the Program Matcher can't be reached, the sensor uses the bundled VPP registry below instead. Its `source` attribute says which one answered: `civilian_power` or `bundled`.
 
 ## VPP & DER Registries
 
@@ -161,6 +172,23 @@ Both registry files are standalone JSON and can be updated without changing any 
 1. Edit `custom_components/communal_grid/data/vpp_registry.json` to add/remove VPP programs
 2. Edit `custom_components/communal_grid/data/der_registry.json` to add/remove DER device types
 3. Restart Home Assistant to reload the updated data
+
+### Updating the directory table
+
+Maintainers refresh `data/ha_identifiers.json` from Civilian Power's API before a release:
+
+```sh
+CP_API_KEY=... python scripts/update_ha_identifiers.py
+```
+
+### Tests
+
+```sh
+pip install pytest-homeassistant-custom-component
+python -m pytest
+```
+
+`tests/test_matching.py` runs with plain `pytest`; `tests/test_ha_*.py` needs the Home Assistant test harness.
 
 ## Troubleshooting
 

@@ -21,6 +21,13 @@
         "data": {
           "rate_plan_selection": "Rate Plan"
         }
+      },
+      "location": {
+        "title": "Find programs that pay for your devices",
+        "description": "Optional. Enter your ZIP code to look up programs in Civilian Power's directory that pay for the devices in your home. Only the ZIP code and the directory names of recognized devices are sent. Leave blank to use the bundled program list.",
+        "data": {
+          "zip_code": "ZIP code"
+        }
       }
     },
     "error": {
@@ -28,12 +35,27 @@
       "cannot_connect": "Unable to connect to OpenEI. Please check your internet connection.",
       "unknown": "An unexpected error occurred. Please try again.",
       "invalid_utility": "Please select a valid utility company.",
-      "invalid_rate_plan": "Please select a valid rate plan."
+      "invalid_rate_plan": "Please select a valid rate plan.",
+      "invalid_zip": "Enter a 5-digit US ZIP code, or leave it blank."
     },
     "abort": {
       "api_error": "Failed to communicate with OpenEI API. Please try again later.",
       "no_utilities": "No utilities found. Please verify your API key.",
       "no_rate_plans": "No residential rate plans found for this utility."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Program matching",
+        "description": "Your ZIP code is used to look up programs in Civilian Power's directory that pay for the devices in your home. Leave blank to turn online matching off and use the bundled program list.",
+        "data": {
+          "zip_code": "ZIP code"
+        }
+      }
+    },
+    "error": {
+      "invalid_zip": "Enter a 5-digit US ZIP code, or leave it blank."
     }
   }
 }

@@ -16,6 +16,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er, device_registry as dr
 
+from .ha_identifiers import IdentifierTable
 from .const import (
     DOMAIN,
     DEVICE_CAT_THERMOSTAT,
@@ -53,12 +54,34 @@ class DiscoveredDevice:
         return asdict(self)
 
 
+@dataclass
+class RecognizedDevice:
+    """A Home Assistant device found in Civilian Power's device directory."""
+
+    device_id: str
+    name: str
+    integration_domain: str
+    manufacturer: str | None
+    model: str | None
+    model_id: str | None
+    ders: list[dict[str, str]]
+    current_power_w: float | None
+    estimated_annual_kwh: float | None
+    power_entity_id: str | None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Convert to dictionary for sensor attributes."""
+        return asdict(self)
+
+
 class DeviceDiscovery:
     """Discovers energy-relevant devices across all HA integrations."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, identifiers: IdentifierTable | None = None) -> None:
         """Initialize device discovery."""
         self._hass = hass
+        self._identifiers = identifiers
+        self._device_power_info: dict[str, dict[str, Any]] = {}
 
     async def scan(self) -> dict[str, list[DiscoveredDevice]]:
         """Scan HA registries and return categorized devices.
@@ -124,6 +147,8 @@ class DeviceDiscovery:
                         "cumulative_kwh": kwh,
                         "source": "energy",
                     }
+
+        self._device_power_info = device_power_info
 
         results: dict[str, list[DiscoveredDevice]] = {
             DEVICE_CAT_THERMOSTAT: [],
@@ -275,6 +300,52 @@ class DeviceDiscovery:
             _LOGGER.debug("Discovered %d %s devices", len(devices), category)
 
         return results
+
+    def recognize(self) -> list[RecognizedDevice]:
+        """Devices whose integration, manufacturer and model are in the
+        bundled directory table. Unlike scan()'s keyword categories this
+        covers every integration the table knows (batteries, solar, meters),
+        and names the exact directory device. Call after scan(), which
+        collects the power readings."""
+        if self._identifiers is None:
+            return []
+        dev_reg = dr.async_get(self._hass)
+        found: list[RecognizedDevice] = []
+        for device in dev_reg.devices.values():
+            if device.disabled_by or not device.manufacturer:
+                continue
+            model_id = getattr(device, "model_id", None)  # HA 2024.8+
+            for domain in self._integration_domains(device):
+                hits = self._identifiers.resolve(domain, device.manufacturer, device.model, model_id)
+                if not hits:
+                    continue
+                found.append(RecognizedDevice(
+                    device_id=device.id,
+                    name=device.name_by_user or device.name or device.model or device.manufacturer,
+                    integration_domain=domain,
+                    manufacturer=device.manufacturer,
+                    model=device.model,
+                    model_id=model_id,
+                    ders=[{"slug": h.der_slug, "category": h.der_category} for h in hits],
+                    **self._get_power_data(device.id, self._device_power_info),
+                ))
+                break
+        _LOGGER.debug("Recognized %d devices from the Civilian Power directory", len(found))
+        return found
+
+    def _integration_domains(self, device: dr.DeviceEntry) -> list[str]:
+        """The integrations that created a device, primary first."""
+        entry_ids = list(device.config_entries)
+        primary = getattr(device, "primary_config_entry", None)
+        if primary in entry_ids:
+            entry_ids.remove(primary)
+            entry_ids.insert(0, primary)
+        domains: list[str] = []
+        for entry_id in entry_ids:
+            entry = self._hass.config_entries.async_get_entry(entry_id)
+            if entry and entry.domain not in domains and entry.domain != DOMAIN:
+                domains.append(entry.domain)
+        return domains
 
     @staticmethod
     def _get_power_data(

@@ -87,6 +87,10 @@ class ControllableDevicesSensor(
             "water_heaters": data.get(f"{DEVICE_CAT_WATER_HEATER}s", []),
             "smart_lights": data.get(f"{DEVICE_CAT_SMART_LIGHT}s", []),
             "power_monitors": data.get(f"{DEVICE_CAT_POWER_MONITOR}s", []),
+            # Devices found in Civilian Power's directory (any integration the
+            # bundled table knows, not only the keyword categories above)
+            "recognized_count": data.get("recognized_count", 0),
+            "recognized_devices": data.get("recognized_devices", []),
             "last_scan": data.get("last_scan"),
         }
         return attrs
